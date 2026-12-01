@@ -52,6 +52,8 @@ app = FastAPI(title="API фитнес-клуба", lifespan=lifespan)
 app.include_router(clients_router)
 
 
-@app.get("/plans", response_model=list[PlanRead], summary="Список тарифов")
+@app.get(
+    "/plans", response_model=list[PlanRead], summary="Список тарифов", tags=["Тарифы"]
+)
 def list_plans(db: Annotated[Session, Depends(get_db)]) -> list[Plan]:
     return list(db.scalars(select(Plan).order_by(Plan.id)))

@@ -1,6 +1,6 @@
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -33,3 +33,13 @@ class Membership(Base):
     purchased_on: Mapped[date]
     expires_on: Mapped[date]
     remaining_visits: Mapped[int | None]
+
+
+class Visit(Base):
+    __tablename__ = "visits"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    membership_id: Mapped[int] = mapped_column(ForeignKey("memberships.id"), index=True)
+    visited_at: Mapped[datetime] = mapped_column(
+        server_default=func.current_timestamp()
+    )

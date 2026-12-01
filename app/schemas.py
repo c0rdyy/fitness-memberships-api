@@ -70,3 +70,8 @@ class MembershipRead(BaseModel):
 
 class ClientDetailRead(ClientRead):
     active_membership: MembershipRead | None
+
+
+class VisitCreated(BaseModel):
+    id: int
+    remaining_visits: int | None

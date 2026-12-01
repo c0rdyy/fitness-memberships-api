@@ -10,6 +10,7 @@ from app.schemas import (
     ClientRead,
     MembershipCreate,
     MembershipRead,
+    VisitCreated,
 )
 from app.services.clients import (
     PhoneAlreadyExistsError,
@@ -20,6 +21,10 @@ from app.services.memberships import (
     ActiveMembershipExistsError,
     SaleTargetNotFoundError,
     sell_membership,
+)
+from app.services.visits import (
+    NoActiveMembershipError,
+    record_visit,
 )
 
 router = APIRouter(prefix="/clients", tags=["Клиенты"])
@@ -81,3 +86,22 @@ def read_client(
             status_code=status.HTTP_404_NOT_FOUND, detail="Клиент не найден"
         )
     return details
+
+
+@router.post(
+    "/{client_id}/visits",
+    response_model=VisitCreated,
+    status_code=status.HTTP_201_CREATED,
+    summary="Отметить посещение",
+)
+def create_visit(
+    client_id: int,
+    db: Annotated[Session, Depends(get_db)],
+) -> VisitCreated:
+    try:
+        return record_visit(db, client_id)
+    except NoActiveMembershipError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Нет активного абонемента",
+        ) from exc

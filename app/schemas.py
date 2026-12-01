@@ -1,6 +1,13 @@
 from datetime import date, datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+
+PhoneNumber = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, pattern=r"^\+7[0-9]{10}$"),
+]
 
 
 class PlanRead(BaseModel):
@@ -17,10 +24,12 @@ class ClientCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(min_length=1, max_length=100)
-    phone: str = Field(pattern=r"^\+7[0-9]{10}$", examples=["+79991234567"])
+    phone: PhoneNumber = Field(examples=["+79991234567"])
 
 
 class ClientRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     name: str
     phone: str

@@ -10,11 +10,13 @@ from app.schemas import (
     ClientRead,
     MembershipCreate,
     MembershipRead,
+    PhoneNumber,
     VisitCreated,
     VisitRead,
 )
 from app.services.clients import (
     PhoneAlreadyExistsError,
+    find_client_by_phone,
     get_client_details,
     register_client,
 )
@@ -120,3 +122,15 @@ def read_visits(
 ) -> list[VisitRead]:
     visits = get_visit_history(db, client_id)
     return [VisitRead.model_validate(visit) for visit in visits]
+
+
+@router.get("", response_model=ClientRead, summary="Поиск клиента по телефону")
+def search_client(
+    phone: PhoneNumber,
+    db: Annotated[Session, Depends(get_db)],
+) -> ClientRead:
+    client = find_client_by_phone(db, phone)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Клиент не найден")
+
+    return ClientRead.model_validate(client)

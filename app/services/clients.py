@@ -1,5 +1,6 @@
 from datetime import date
 
+from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
@@ -43,3 +44,8 @@ def get_client_details(db: Session, client_id: int) -> ClientDetailRead | None:
             MembershipRead.model_validate(membership) if membership else None
         ),
     )
+
+
+def find_client_by_phone(db: Session, phone: str) -> Client | None:
+    statement = select(Client).where(Client.phone == phone)
+    return db.scalars(statement).one_or_none()

@@ -11,6 +11,7 @@ from app.schemas import (
     MembershipCreate,
     MembershipRead,
     VisitCreated,
+    VisitRead,
 )
 from app.services.clients import (
     PhoneAlreadyExistsError,
@@ -24,6 +25,7 @@ from app.services.memberships import (
 )
 from app.services.visits import (
     NoActiveMembershipError,
+    get_visit_history,
     record_visit,
 )
 
@@ -105,3 +107,16 @@ def create_visit(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Нет активного абонемента",
         ) from exc
+
+
+@router.get(
+    "/{client_id}/visits",
+    response_model=list[VisitRead],
+    summary="История посещений",
+)
+def read_visits(
+    client_id: int,
+    db: Annotated[Session, Depends(get_db)],
+) -> list[VisitRead]:
+    visits = get_visit_history(db, client_id)
+    return [VisitRead.model_validate(visit) for visit in visits]

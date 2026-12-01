@@ -1,9 +1,9 @@
 from datetime import date
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.models import Visit
+from app.models import Membership, Visit
 from app.schemas import VisitCreated
 from app.services.memberships import get_active_membership
 
@@ -27,3 +27,14 @@ def record_visit(db: Session, client_id: int) -> VisitCreated:
         db.flush()
 
         return VisitCreated(id=visit.id, remaining_visits=membership.remaining_visits)
+
+
+def get_visit_history(db: Session, client_id: int) -> list[Visit]:
+    statement = (
+        select(Visit)
+        .join(Membership, Visit.membership_id == Membership.id)
+        .where(Membership.client_id == client_id)
+        .order_by(Visit.visited_at.desc(), Visit.id.desc())
+    )
+
+    return list(db.scalars(statement))

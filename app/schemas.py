@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -75,3 +75,11 @@ class ClientDetailRead(ClientRead):
 class VisitCreated(BaseModel):
     id: int
     remaining_visits: int | None
+
+
+class VisitRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    membership_id: int
+    visited_at: datetime

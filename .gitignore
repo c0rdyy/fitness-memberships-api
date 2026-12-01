@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+.DS_Store
+*.db
+*.db-*
+Задача_Trainee_Python_FastAPI.docx

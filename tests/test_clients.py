@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 
 def test_register_client_returns_created_client(client: TestClient):
-    payload = {"name": "Андрей", "phone": "+79991234567"}
+    payload = {"name": "Андрей", "phone": "+77011234567"}
 
     response = client.post("/clients", json=payload)
 
@@ -11,6 +11,12 @@ def test_register_client_returns_created_client(client: TestClient):
     assert body["id"] > 0
     assert body["name"] == payload["name"]
     assert body["phone"] == payload["phone"]
+
+
+def test_register_client_with_short_phone_returns_422(client: TestClient):
+    response = client.post("/clients", json={"name": "Андрей", "phone": "+7701123456"})
+
+    assert response.status_code == 422
 
 
 def test_register_client_with_duplicate_phone_returns_409(client: TestClient):

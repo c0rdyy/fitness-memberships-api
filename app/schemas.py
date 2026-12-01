@@ -1,23 +1,6 @@
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-
-RUSSIAN_AREA_CODE_RANGES = (
-    (200, 599),
-    (810, 818),
-    (820, 821),
-    (831, 831),
-    (833, 836),
-    (840, 848),
-    (850, 851),
-    (855, 857),
-    (860, 863),
-    (865, 867),
-    (869, 869),
-    (871, 873),
-    (877, 880),
-    (900, 999),
-)
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PlanRead(BaseModel):
@@ -35,16 +18,6 @@ class ClientCreate(BaseModel):
 
     name: str = Field(min_length=1, max_length=100)
     phone: str = Field(pattern=r"^\+7[0-9]{10}$", examples=["+79991234567"])
-
-    @field_validator("phone")
-    @classmethod
-    def validate_phone(cls, value: str) -> str:
-        area_code = int(value[2:5])
-        if not any(
-            start <= area_code <= end for start, end in RUSSIAN_AREA_CODE_RANGES
-        ):
-            raise ValueError("Введите номер с российским кодом")
-        return value
 
 
 class ClientRead(BaseModel):

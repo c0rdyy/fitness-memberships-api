@@ -66,3 +66,7 @@ class MembershipRead(BaseModel):
     purchased_on: date
     expires_on: date
     remaining_visits: int | None
+
+
+class ClientDetailRead(ClientRead):
+    active_membership: MembershipRead | None

@@ -4,8 +4,18 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.schemas import ClientCreate, ClientRead, MembershipCreate, MembershipRead
-from app.services.clients import PhoneAlreadyExistsError, register_client
+from app.schemas import (
+    ClientCreate,
+    ClientDetailRead,
+    ClientRead,
+    MembershipCreate,
+    MembershipRead,
+)
+from app.services.clients import (
+    PhoneAlreadyExistsError,
+    get_client_details,
+    register_client,
+)
 from app.services.memberships import (
     ActiveMembershipExistsError,
     SaleTargetNotFoundError,
@@ -58,3 +68,16 @@ def create_membership(
         ) from exc
 
     return MembershipRead.model_validate(membership)
+
+
+@router.get("/{client_id}", response_model=ClientDetailRead, summary="Карточка клиента")
+def read_client(
+    client_id: int,
+    db: Annotated[Session, Depends(get_db)],
+) -> ClientDetailRead:
+    details = get_client_details(db, client_id)
+    if details is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Клиент не найден"
+        )
+    return details

@@ -1,5 +1,6 @@
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from datetime import date
 
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 RUSSIAN_AREA_CODE_RANGES = (
     (200, 599),
@@ -50,3 +51,18 @@ class ClientRead(BaseModel):
     id: int
     name: str
     phone: str
+
+
+class MembershipCreate(BaseModel):
+    plan_id: int
+
+
+class MembershipRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    client_id: int
+    plan_id: int
+    purchased_on: date
+    expires_on: date
+    remaining_visits: int | None

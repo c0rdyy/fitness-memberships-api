@@ -4,8 +4,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.schemas import ClientCreate, ClientRead
+from app.schemas import ClientCreate, ClientRead, MembershipCreate, MembershipRead
 from app.services.clients import PhoneAlreadyExistsError, register_client
+from app.services.memberships import (
+    ActiveMembershipExistsError,
+    SaleTargetNotFoundError,
+    sell_membership,
+)
 
 router = APIRouter(prefix="/clients", tags=["Клиенты"])
 
@@ -28,3 +33,28 @@ def create_client(
         ) from exc
 
     return ClientRead(id=client_id, name=data.name, phone=data.phone)
+
+
+@router.post(
+    "/{client_id}/memberships",
+    response_model=MembershipRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Продажа абонемента",
+)
+def create_membership(
+    client_id: int, data: MembershipCreate, db: Annotated[Session, Depends(get_db)]
+) -> MembershipRead:
+    try:
+        membership = sell_membership(db, client_id=client_id, plan_id=data.plan_id)
+    except SaleTargetNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Клиент или тариф не найден",
+        ) from exc
+    except ActiveMembershipExistsError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="У клиента уже есть активный абонемент",
+        ) from exc
+
+    return MembershipRead.model_validate(membership)
